@@ -22,13 +22,13 @@ input{display:block;width:100%;margin-top:4px;min-height:48px;padding:9px 12px;f
 .lop #sw-v,.lop #sw-mo{display:none}.note{font-size:15px;color:var(--soft)}#iv-g{margin-bottom:10px}
 .ks{list-style:none;margin:0;padding:0;font-variant-numeric:tabular-nums}.ks li{border-top:1px solid var(--line);display:grid;grid-template-columns:2em minmax(0,1.2fr) 1fr 1fr 4em;gap:0 8px;padding:9px 8px}.ks li>:nth-child(n+3){text-align:right}.ks .on{background:var(--field);border-radius:6px}.ks .hd{border:0;font-size:14px;color:var(--soft)}small{display:block;font-size:14px;color:var(--soft)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.sws .stop{grid-column:1/-1;min-height:68px;font-size:22px;background:var(--ink);color:var(--bg);border-color:var(--ink)}#sw-i{margin-bottom:10px}#sw-i:empty{display:none}.fri li{grid-template-columns:3em 1fr 1fr}.fri li>:nth-child(2){text-align:right}
 </style></head><body>
 <header><h1>Stoppeklokke</h1></header>
-<main><section><div class="sw" id="sw"><div class="chips" id="sw-mo" role="group" aria-label="Velg type"><button type="button" data-sm="lop">Løp</button><button type="button" data-sm="intervall">Intervall</button></div><div id="sw-race"><div id="sw-v"><div class="kf"><fieldset><legend>Ønsket tid</legend><label>Min<input id="sw-m" inputmode="numeric" maxlength="3"></label><label>Sek<input id="sw-s" inputmode="decimal" maxlength="4"></label></fieldset><label>Distanse i meter<input id="sw-k" inputmode="decimal" maxlength="7"></label></div><b>Rundetid for hver</b><div class="chips" role="group" aria-label="Velg lengde per rundetid"><button type="button" data-bl="200">200 m</button><button type="button" data-bl="400">400 m</button><button type="button" data-bl="1000">1000 m</button></div><label class="bl">Annen lengde i meter<input id="k-bl" inputmode="decimal" maxlength="6"></label></div>
+<main><section><div class="sw" id="sw"><div class="chips" id="sw-mo" role="group" aria-label="Velg type"><button type="button" data-sm="lop">Løp</button><button type="button" data-sm="intervall">Intervall</button></div><div id="sw-race"><div id="sw-v"><div class="chips" role="group" aria-label="Velg om du løper mot en tid"><button type="button" data-fri="">Mot en tid</button><button type="button" data-fri="1">Bare rundetider</button></div><div id="sw-mal"><div class="kf"><fieldset><legend>Ønsket tid</legend><label>Min<input id="sw-m" inputmode="numeric" maxlength="3"></label><label>Sek<input id="sw-s" inputmode="decimal" maxlength="4"></label></fieldset><label>Distanse i meter<input id="sw-k" inputmode="decimal" maxlength="7"></label></div><b>Rundetid for hver</b><div class="chips" role="group" aria-label="Velg lengde per rundetid"><button type="button" data-bl="200">200 m</button><button type="button" data-bl="400">400 m</button><button type="button" data-bl="1000">1000 m</button></div><label class="bl">Annen lengde i meter<input id="k-bl" inputmode="decimal" maxlength="6"></label></div></div>
 <div class="bib swb"><div id="sw-l"></div><div class="ant" id="sw-c"></div><div class="num" id="sw-t">0.00,0</div><div id="sw-a" role="status"></div><p id="sw-d"></p><p id="sw-n"></p></div>
-<div class="sws"><button type="button" class="main" id="sw-go">Start</button></div><ol class="rows ks" id="sw-o"></ol>
-<div class="sws"><button type="button" id="sw-stop">Stopp</button><button type="button" id="sw-back">Angre runde</button><button type="button" id="sw-miss">Mistet en runde</button><button type="button" id="sw-zero">Nullstill</button></div>
-<p class="note" id="sw-i"></p></div>
+<div class="sws"><button type="button" class="main" id="sw-go">Start</button><button type="button" class="stop" id="sw-stop">Stopp</button><button type="button" id="sw-back">Angre runde</button><button type="button" id="sw-miss">Mistet en runde</button><button type="button" id="sw-zero">Nullstill</button></div>
+<p class="note" id="sw-i"></p><ol class="rows ks" id="sw-o"></ol></div>
 <div id="iv"><div id="iv-v"><div class="kf"><fieldset><legend>Fart per kilometer</legend><label>Min<input id="iv-m" inputmode="numeric" maxlength="2"></label><label>Sek<input id="iv-s" inputmode="decimal" maxlength="4"></label></fieldset></div><b>Distanse per runde</b><div class="chips" role="group" aria-label="Velg distanse per runde"><button type="button" data-iv="200">200 m</button><button type="button" data-iv="300">300 m</button><button type="button" data-iv="400">400 m</button><button type="button" data-iv="1000">1000 m</button></div><label class="bl">Annen distanse i meter<input id="iv-d" inputmode="decimal" maxlength="6"></label></div>
 <div class="bib swb"><div id="iv-l"></div><div class="ant" id="iv-c"></div><div class="num" id="iv-t">0.00,0</div><div id="iv-a" role="status"></div><p id="iv-n"></p></div>
 <div class="sws"><button type="button" class="main" id="iv-go">Start</button><button type="button" id="iv-next">Neste uten pause</button><button type="button" id="iv-back">Angre</button><button type="button" id="iv-edit">Bytt fart eller distanse</button><button type="button" id="iv-zero">Nullstill</button></div>
@@ -36,7 +36,7 @@ input{display:block;width:100%;margin-top:4px;min-height:48px;padding:9px 12px;f
 <script>{
 const $=i=>document.getElementById(i),dn=m=>m===21097.5?'Halvmaraton':m===42195?'Maraton':(m>=10000?(m/1000).toLocaleString('nb')+' km':m.toLocaleString('nb')+' m');
 // ---------- stoppeklokke: SW.l er tiden ved hver passering i ms, null når en runde ble mistet. SW.p låses ved start
-const BL={v:'200'},W={m:'9',s:'00',k:'3000'};let SW={t0:0,end:0,l:[],p:null},swT=0,wl=null;try{const q=JSON.parse(localStorage.getItem('stoppeklokke')||'null');if(q&&q.p&&Array.isArray(q.l)&&Date.now()-q.t0<864e5)SW=q}catch{}
+const BL={v:'200'},W={m:'9',s:'00',k:'3000',fri:''};let SW={t0:0,end:0,l:[],p:null},swT=0,wl=null;try{const q=JSON.parse(localStorage.getItem('stoppeklokke')||'null');if(q&&q.p&&Array.isArray(q.l)&&Date.now()-q.t0<864e5)SW=q}catch{}
 const swSave=()=>{try{localStorage.setItem('stoppeklokke',JSON.stringify(SW))}catch{}},klokke=ms=>{const t=Math.round(Math.max(0,ms)/100),s=Math.floor(t/10),H=Math.floor(s/3600),M=Math.floor(s%3600/60);return(H?H+'.'+String(M).padStart(2,'0'):M)+'.'+String(s%60).padStart(2,'0')+','+t%10},avvik=ms=>{const t=Math.round(ms/100);return(t>0?'+':t<0?'−':'±')+(Math.abs(t)/10).toFixed(1).replace('.',',')};
 const vaken=async on=>{try{if(on)wl=await navigator.wakeLock.request('screen');else{await wl?.release();wl=null}}catch{}};
 // Går ikke distansen opp i hele runder, er den første passeringen kortest
@@ -69,27 +69,38 @@ $('iv-zero').onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.s
 for(const k in IW){const e=$('iv-'+k);e.value=IW[k];e.onfocus=()=>e.select();e.oninput=()=>{IW[k]=e.value;tegn()}}
 document.querySelectorAll('[data-iv]').forEach(b=>b.onclick=()=>{IW.d=$('iv-d').value=b.dataset.iv;tegn()});
 document.querySelectorAll('[data-sm]').forEach(b=>b.onclick=()=>{SM=b.dataset.sm;try{localStorage.setItem('klokke-modus',SM)}catch{}tegn();if(SM==='lop')$('sw').closest('section').classList.remove('lop')});tegn()};
-const swWire=()=>{const go=$('sw-go');let P=null,M=[];
-const tikk=()=>{const e=$('sw-t');if(!e)return clearInterval(swT);const nu=SW.t0?(SW.end||Date.now())-SW.t0:0,i=SW.l.length;e.textContent=klokke(nu);if(SW.t0&&!SW.end&&i<M.length){const r=M[i]*P.s-nu;$('sw-n').textContent=`${M[i].toLocaleString('nb')} m på ${klokke(M[i]*P.s)}: ${r>=0?'om '+(r/1000).toFixed(1).replace('.',',')+' sek':(-r/1000).toFixed(1).replace('.',',')+' sek over tiden'}`}};
-const tegn=()=>{const v=+String(BL.v).replace(',','.'),live=!!SW.t0,run=live&&!SW.end,tal=x=>+String(x).replace(/\s/g,'').replace(',','.'),T=tal(W.m)*60+tal(W.s),D=tal(W.k);P=SW.p||(T>0&&D>0&&v>=50?{d:D,s:T/D*1000,L:Math.min(v,D)}:null);const ok=!!P&&P.d/P.L<=500;M=ok?passer(P):[];const pl=m=>m*P.s,i=SW.l.length,done=live&&i>=M.length;
-document.querySelectorAll('[data-bl]').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.bl===(SW.p?SW.p.L:v));b.disabled=live});$('k-bl').disabled=live;
-$('sw-l').textContent=ok?`${dn(P.d)} på ${klokke(pl(P.d))}: ${klokke(pl(P.L))} hver ${P.L.toLocaleString('nb')} m`:'Fyll inn ønsket tid, distanse og en lengde på minst 50 meter.';
-$('sw-c').innerHTML=live?`<b>${i}</b> av ${M.length} runder løpt`:'';
-let k=i-1;while(k>=0&&SW.l[k]==null)k--;const f=k<0?0:SW.l[k]-pl(M[k]);
-$('sw').closest('section').classList.toggle('lop',live&&!done);$('sw-a').textContent=k<0?'':Math.abs(f)<50?'I rute':`${(Math.abs(f)/1000).toFixed(1).replace('.',',')} sek ${f>0?'bak':'foran'}`;const sr=k>=0&&(k===0||SW.l[k-1]!=null)?`Siste runde ${klokke(SW.l[k]-(k?SW.l[k-1]:0))}, plan ${klokke(pl(M[k]-(k?M[k-1]:0)))}. `:'';
-$('sw-d').textContent=k<0?'':done?`I mål på ${klokke(SW.l[k])}. ${Math.abs(f)<50?'Akkurat på målet':avvik(f)+' sek mot målet'}.`:`${sr}Snittfarten gir ${klokke(SW.l[k]/M[k]*P.d)}.`;
-$('sw-n').textContent=!ok||done?'':`Neste: ${M[i].toLocaleString('nb')} m på ${klokke(pl(M[i]))}. ${i===M.length-1?'Siste runde':(M.length-i)+' passeringer igjen'}.`;
-go.disabled=!ok||done||live&&!run;go.textContent=!live?'Start':i>=M.length-1?'Mål':'Runde';$('sw-stop').hidden=!live||done;$('sw-stop').textContent=run?'Stopp':'Fortsett';$('sw-back').hidden=!i;$('sw-miss').hidden=!run||i>=M.length-1;$('sw-zero').hidden=!live;
-$('sw-i').textContent=live?'Nullstill for å bytte tid, distanse eller lengde.':'Trykk Start når løpet går, og Runde ved hver passering.';
-$('sw-o').innerHTML=ok?'<li class="hd"><span></span><span>Meter</span><span>Plan</span><span>Tid</span><span>Avvik</span></li>'+M.map((m,j)=>{if(run&&(j<Math.min(i-2,M.length-4)||j>Math.max(i+1,3)))return'';const t=SW.l[j],b=j?SW.l[j-1]:0;return`<li${j===i&&live?' class="on"':''}><span>${j+1}</span><span>${m.toLocaleString('nb')}${t!=null&&b!=null?`<small>${klokke(t-b)}</small>`:''}</span><span>${klokke(pl(m))}</span><b>${t!=null?klokke(t):j<i?'–':''}</b><span>${t!=null?avvik(t-pl(m)):''}</span></li>`}).join(''):'';
+const swWire=()=>{const go=$('sw-go'),tal=x=>+String(x).replace(/\s/g,'').replace(',','.'),ks=x=>(Math.abs(x)/1000).toFixed(1).replace('.',',')+' sek';let P=null,M=[],N=0;
+// Passering nr. j i meter. Etter måldistansen fortsetter rundene med samme lengde
+const mt=j=>j<N?M[j]:P.d+(j-N+1)*P.L,pl=m=>m*P.s,rt=j=>SW.l[j]==null||j&&SW.l[j-1]==null?null:SW.l[j]-(j?SW.l[j-1]:0);
+const tikk=()=>{const e=$('sw-t');if(!e)return clearInterval(swT);const nu=SW.t0?(SW.end||Date.now())-SW.t0:0,i=SW.l.length;e.textContent=klokke(nu);
+if(SW.t0&&!SW.end)if(P.fri)$('sw-n').textContent=SW.l[i-1]!=null||!i?`Denne runden ${klokke(nu-(i?SW.l[i-1]:0))}`:'';else{const m=mt(i),r=pl(m)-nu;$('sw-n').textContent=`${m.toLocaleString('nb')} m på ${klokke(pl(m))}: ${r>=0?'om '+ks(r):ks(r)+' over tiden'}`}};
+const tegn=()=>{const live=!!SW.t0,run=live&&!SW.end,v=tal(BL.v),T=tal(W.m)*60+tal(W.s),D=tal(W.k);
+P=SW.p||(W.fri?{fri:1}:T>0&&D>0&&v>=50?{d:D,s:T/D*1000,L:Math.min(v,D)}:null);const fri=!!P?.fri,ok=fri||!!P&&P.d/P.L<=500;M=ok&&!fri?passer(P):[];N=M.length;const i=SW.l.length;
+document.querySelectorAll('[data-fri]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fri===(W.fri||'')));$('sw-mal').hidden=!!W.fri;
+document.querySelectorAll('[data-bl]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.bl===v));
+$('sw-l').textContent=fri?'Bare rundetider':ok?`${dn(P.d)} på ${klokke(pl(P.d))}: ${klokke(pl(P.L))} hver ${P.L.toLocaleString('nb')} m`:'Fyll inn ønsket tid, distanse og en lengde på minst 50 meter.';
+$('sw-c').innerHTML=live?`<b>${i}</b> ${!fri&&i<=N?`av ${N} runder`:i===1?'runde':'runder'} løpt`:'';
+$('sw').closest('section').classList.toggle('lop',live);
+let k=i-1;while(k>=0&&SW.l[k]==null)k--;
+if(fri){$('sw-a').textContent=k<0?'':rt(k)!=null?`Runde ${k+1}: ${klokke(rt(k))}`:'';const x=SW.l.map((_,j)=>rt(j)).filter(y=>y!=null);$('sw-d').textContent=x.length>1?`Snitt ${klokke(x.reduce((a,b)=>a+b)/x.length)}, raskest ${klokke(Math.min(...x))}`:''}
+else{const mk=k>=N-1&&SW.l[N-1]!=null&&N,f=k<0?0:SW.l[k]-pl(mt(k)),g=mk?SW.l[N-1]-pl(P.d):0;$('sw-a').textContent=k<0?'':Math.abs(f)<50?'I rute':`${ks(f)} ${f>0?'bak':'foran'}`;
+$('sw-d').textContent=k<0?'':(rt(k)!=null?`Siste runde ${klokke(rt(k))}, plan ${klokke(pl(mt(k)-(k?mt(k-1):0)))}. `:'')+(mk?`${dn(P.d)} på ${klokke(SW.l[N-1])}, ${Math.abs(g)<50?'akkurat på målet':avvik(g)+' sek mot målet'}.`:`Snittfarten gir ${klokke(SW.l[k]/mt(k)*P.d)}.`)}
+if(!run)$('sw-n').textContent=live||fri||!ok?'':`Første passering: ${M[0].toLocaleString('nb')} m på ${klokke(pl(M[0]))}.`;
+go.disabled=!ok;go.hidden=live&&!run;go.textContent=live?'Runde':'Start';$('sw-stop').hidden=!live;$('sw-stop').textContent=run?'Stopp':'Fortsett';$('sw-back').hidden=!i;$('sw-miss').hidden=!run;$('sw-zero').hidden=!live;
+$('sw-i').textContent=live?'':'Trykk Runde så mange ganger du vil. Klokka går til du trykker Stopp, og Stopp tar også tiden på siste runde.';
+$('sw-o').classList.toggle('fri',fri);
+if(fri)$('sw-o').innerHTML=i?'<li class="hd"><span>Runde</span><span>Rundetid</span><span>Totalt</span></li>'+SW.l.map((t,j)=>`<li><span>${j+1}</span><b>${rt(j)!=null?klokke(rt(j)):'–'}</b><span>${t!=null?klokke(t):'–'}</span></li>`).reverse().join(''):'';
+else{const n=ok?Math.max(N,i+(run?1:0)):0;$('sw-o').innerHTML=n?'<li class="hd"><span></span><span>Meter</span><span>Plan</span><span>Tid</span><span>Avvik</span></li>'+Array.from({length:n},(_,j)=>{if(run&&(j<Math.min(i-2,n-4)||j>Math.max(i+1,3)))return'';const m=mt(j),t=SW.l[j],r=rt(j);return`<li${j===i&&run?' class="on"':''}><span>${j+1}</span><span>${m.toLocaleString('nb')}${r!=null?`<small>${klokke(r)}</small>`:''}</span><span>${klokke(pl(m))}</span><b>${t!=null?klokke(t):j<i?'–':''}</b><span>${t!=null?avvik(t-pl(m)):''}</span></li>`}).join(''):''}
 clearInterval(swT);tikk();if(run)swT=setInterval(tikk,100)};
-go.onclick=()=>{const t=Date.now();if(!SW.t0){SW={t0:t,end:0,l:[],p:P};vaken(true);setTimeout(()=>$('sw')?.scrollIntoView())}else{if(t-SW.t0-(SW.l.at(-1)||0)<1000)return;SW.l.push(t-SW.t0);if(SW.l.length>=M.length){SW.end=t;vaken(false)}}swSave();tegn()};
-$('sw-stop').onclick=()=>{const t=Date.now();if(SW.end){SW.t0+=t-SW.end;SW.end=0;vaken(true)}else{SW.end=t;vaken(false)}swSave();tegn()};
-$('sw-back').onclick=()=>{const full=SW.l.length>=M.length;SW.l.pop();if(full)SW.end=0;swSave();tegn()};
+go.onclick=()=>{const t=Date.now();if(!SW.t0){SW={t0:t,end:0,l:[],p:P};vaken(true);setTimeout(()=>$('sw')?.scrollIntoView())}else{if(t-SW.t0-(SW.l.at(-1)||0)<1000)return;SW.l.push(t-SW.t0)}swSave();tegn()};
+// Stopp tar også siste runde, men ikke rett etter Runde og ikke når løpet brytes midt i en runde. Fortsett fjerner den igjen
+$('sw-stop').onclick=()=>{const t=Date.now();if(SW.end){if(SW.auto){SW.l.pop();SW.auto=0}SW.end=0;vaken(true)}else{const i=SW.l.length,r=t-SW.t0-(SW.l[i-1]||0),min=P.fri||SW.l[i-1]==null&&i?5000:Math.min(5000,.7*pl(P.L)),plan=P.fri?0:.7*pl(mt(i)-(i?mt(i-1):0));SW.auto=r>=Math.max(min,SW.l[i-1]==null&&i?0:plan)?1:0;if(SW.auto)SW.l.push(t-SW.t0);SW.end=t;vaken(false)}swSave();tegn()};
+$('sw-back').onclick=()=>{SW.l.pop();SW.auto=0;swSave();tegn()};
 $('sw-miss').onclick=()=>{SW.l.push(null);swSave();tegn()};
 $('sw-zero').onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Slette tidene?';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Nullstill'}},4000);return}delete b.dataset.sure;b.textContent='Nullstill';SW={t0:0,end:0,l:[],p:null};vaken(false);swSave();tegn()};
+document.querySelectorAll('[data-fri]').forEach(b=>b.onclick=()=>{W.fri=b.dataset.fri;tegn()});
 const f=$('k-bl');f.value=BL.v;f.onfocus=()=>f.select();f.oninput=()=>{BL.v=f.value;tegn()};document.querySelectorAll('[data-bl]').forEach(b=>b.onclick=()=>{BL.v=f.value=b.dataset.bl;tegn()});
-for(const k in W){const e=$('sw-'+k);e.value=W[k];e.onfocus=()=>e.select();e.oninput=()=>{W[k]=e.value;tegn()}}swNy=tegn;tegn()};
+for(const k of['m','s','k']){const e=$('sw-'+k);e.value=W[k];e.onfocus=()=>e.select();e.oninput=()=>{W[k]=e.value;tegn()}}tegn()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(SW.t0&&!SW.end||IV.t0))vaken(true)});
 swWire();ivWire();
 document.addEventListener('input',husk);document.addEventListener('click',husk);
