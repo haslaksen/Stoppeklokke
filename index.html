@@ -23,6 +23,7 @@ input{display:block;width:100%;margin-top:4px;min-height:48px;padding:9px 12px;f
 .ks{list-style:none;margin:0;padding:0;font-variant-numeric:tabular-nums}.ks li{border-top:1px solid var(--line);display:grid;grid-template-columns:2em minmax(0,1.2fr) 1fr 1fr 4em;gap:0 8px;padding:9px 8px}.ks li>:nth-child(n+3){text-align:right}.ks .on{background:var(--field);border-radius:6px}.ks .hd{border:0;font-size:14px;color:var(--soft)}small{display:block;font-size:14px;color:var(--soft)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #sw-pk{margin:-8px 0 18px}input::placeholder{color:var(--soft);font-weight:400;opacity:1}.sws .stop{grid-column:1/-1;min-height:68px;font-size:22px;background:var(--ink);color:var(--bg);border-color:var(--ink)}#sw-i{margin-bottom:10px}#sw-i:empty{display:none}.fri li{grid-template-columns:3em 1fr 1fr}.fri li>:nth-child(2){text-align:right}
+.up{position:fixed;z-index:9;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));max-width:496px;margin:auto;background:#21130c;color:#fff;border:1.5px solid #cdb3a5;border-radius:12px;padding:16px}.up b{font-size:18px}.up div{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}#ny-ja{background:#fff;color:#21130c;border-color:#fff}
 </style></head><body>
 <header><h1>Stoppeklokke</h1></header>
 <main><section><div class="sw" id="sw"><div class="chips" id="sw-mo" role="group" aria-label="Velg type"><button type="button" data-sm="lop">Løp</button><button type="button" data-sm="intervall">Intervall</button></div><div id="sw-race"><div id="sw-v"><div class="chips" role="group" aria-label="Velg om du løper mot en tid"><button type="button" data-fri="">Mot en tid</button><button type="button" data-fri="1">Bare rundetider</button></div><div id="sw-mal"><div class="kf"><fieldset><legend>Ønsket tid</legend><label>Min<input id="sw-m" inputmode="numeric" maxlength="3"></label><label>Sek<input id="sw-s" inputmode="decimal" maxlength="4"></label></fieldset><label>Distanse i meter<input id="sw-k" inputmode="decimal" maxlength="7"></label></div><b>Rundetid for hver</b><div class="chips" role="group" aria-label="Velg lengde per rundetid"><button type="button" data-bl="200">200 m</button><button type="button" data-bl="400">400 m</button><button type="button" data-bl="1000">1000 m</button></div><label class="bl" id="sw-an">Annen lengde i meter<input id="k-bl" inputmode="decimal" maxlength="6" placeholder="Fri"></label><p class="note" id="sw-pk">La lengden stå tom for fri rundetid. Da tar du tiden hvor du vil.</p></div></div>
@@ -33,6 +34,8 @@ input{display:block;width:100%;margin-top:4px;min-height:48px;padding:9px 12px;f
 <div class="bib swb"><div id="iv-l"></div><div class="ant" id="iv-c"></div><div class="num" id="iv-t">0.00,0</div><div id="iv-a" role="status"></div><p id="iv-n"></p></div>
 <div class="sws"><button type="button" class="main" id="iv-go">Start</button><button type="button" id="iv-next">Neste uten pause</button><button type="button" id="iv-back">Angre</button><button type="button" id="iv-edit">Bytt fart eller distanse</button><button type="button" id="iv-zero">Nullstill</button></div>
 <p class="note" id="iv-g"></p><ol class="rows ks" id="iv-o"></ol></div></div></section></main>
+<div class="up" id="ny" role="status" hidden><b>Ny utgave er klar</b><p>Oppdateringen tar et øyeblikk. Oppsettet ditt blir beholdt.</p><div><button type="button" id="ny-ja">Oppdater</button><button type="button" id="ny-nei">Senere</button></div></div>
+<div class="up" id="ok" role="status" hidden><b>Appen er oppdatert</b></div>
 <script>{
 const $=i=>document.getElementById(i),dn=m=>m===21097.5?'Halvmaraton':m===42195?'Maraton':(m>=10000?(m/1000).toLocaleString('nb')+' km':m.toLocaleString('nb')+' m');
 // ---------- stoppeklokke: SW.l er tiden ved hver passering i ms, null når en runde ble mistet. SW.p låses ved start
@@ -106,4 +109,13 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(SW.t0&&!
 swWire();ivWire();
 document.addEventListener('input',husk);document.addEventListener('click',husk);
 }
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script></body></html>
+// Oppdateringsboks: vises når en ny utgave er lastet ned, men aldri mens klokka går
+if('serviceWorker' in navigator){const $=i=>document.getElementById(i),N=navigator.serviceWorker;let reg=null,valgt=false,senere=false;
+const boks=()=>{$('ny').hidden=!reg?.waiting||!N.controller||senere||!!document.querySelector('section.lop')};
+const sjekk=()=>reg?.update().catch(()=>{});
+N.register('sw.js',{updateViaCache:'none'}).then(r=>{reg=r;boks();r.addEventListener('updatefound',()=>r.installing?.addEventListener('statechange',boks))}).catch(()=>{});
+N.addEventListener('controllerchange',()=>{if(valgt)location.reload()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){senere=false;sjekk();boks()}});setInterval(boks,1000);
+$('ny-ja').onclick=()=>{valgt=true;$('ny-ja').disabled=true;try{sessionStorage.setItem('nyss','1')}catch{}reg.waiting?.postMessage('bytt')};
+$('ny-nei').onclick=()=>{senere=true;boks()};
+try{if(sessionStorage.getItem('nyss')){sessionStorage.removeItem('nyss');$('ok').hidden=false;setTimeout(()=>$('ok').hidden=true,4000)}}catch{}}</script></body></html>
